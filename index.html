@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Expense Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://file-content-viewer.vercel.app/">
+    <meta name="description" content="Track daily expenses to know how much you spend per day, and keep doing this to calculate your monthly spendings.">
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+</head>
+<body>
+      <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "FileContentViewer",
+  "url": "https://file-content-viewer.vercel.app/",
+  "description": "Track daily expenses to know how much you spend per day, and keep doing this to calculate your monthly spendings."
+    }
+    </script>
+    <div class="container">
+        <a href="https://buymeacoffee.com/antike" target="_blank" rel="noopener noreferrer nofollow">Donate(Ty)</a>
+        <h1>Expense Tracker</h1>
+        
+        <div class="summary">
+            <div>Today: <span id="today-total">$0.00</span></div>
+            <div>This Month: <span id="month-total">$0.00</span></div>
+        </div>
+
+        <form id="expense-form">
+            <input type="number" id="amount" placeholder="Amount" step="0.01" required>
+            <input type="text" id="description" placeholder="What was it?">
+            <select id="category" aria-label="Expense category" title="Select expense category">
+                <option value="food">🍔 Food</option>
+                <option value="transport">🚗 Transport</option>
+                <option value="bills">💡 Bills</option>
+                <option value="shopping">🛍️ Shopping</option>
+                <option value="other">❓ Other</option>
+            </select>
+            <button type="submit">Add Expense</button>
+        </form>
+
+        <div id="expenses-list"></div>
+
+        <div id="notification-settings">
+            <h3>Notification Settings</h3>
+            <div id="notification-status">Checking notification support...</div>
+            <label>
+                <input type="checkbox" id="enable-notifications"> Enable Daily Reminders
+            </label>
+            <div id="time-settings">
+                <label>Reminder Time:
+                    <input type="time" id="reminder-time" value="20:00">
+                </label>
+                <button id="save-settings">Save Settings</button>
+                <button id="test-notification" type="button">Test Notification</button>
+                <button id="test-daily-reminder" type="button">Test Daily Reminder</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global OneSignal state
+        window.oneSignalReady = false;
+        
+        // OneSignal Configuration
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            try {
+                const statusDiv = document.getElementById('notification-status');
+                
+                // Initialize OneSignal for production only
+                if (window.location.hostname === "expenstracka.netlify.app") {
+                    await OneSignal.init({
+                        appId: "bf1f2ac0-c0cd-4990-bb7d-3c817e921a61",
+                        serviceWorkerParam: { scope: "/" },
+                        serviceWorkerPath: "OneSignalSDKWorker.js",
+                        promptOptions: {
+                            slidedown: {
+                                enabled: false, // Disable auto-prompt
+                                autoPrompt: false
+                            }
+                        }
+                    });
+
+                    console.log("OneSignal initialized successfully");
+                    window.oneSignalReady = true;
+                    statusDiv.innerHTML = '<span style="color: green;">✓ OneSignal Ready</span>';
+                } else {
+                    // For localhost or other domains, use native notifications
+                    console.log("Using native notifications (not on production domain)");
+                    statusDiv.innerHTML = '<span style="color: blue;">ℹ Using native browser notifications</span>';
+                }
+                
+            } catch (err) {
+                console.warn("OneSignal initialization failed:", err);
+                const statusDiv = document.getElementById('notification-status');
+                statusDiv.innerHTML = '<span style="color: orange;">⚠ Using native browser notifications</span>';
+            }
+        });
+    </script>
+
+    <script src="app.js"></script>
+</body>
+</html>
